@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | Member Access</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+</head>
+<body>
+<main class="page-shell">
+    <section class="intro-panel">
+        <div class="brand"><span class="brand-mark"><i class="fa-solid fa-shapes"></i></span> gather.</div>
+        <div class="intro-copy">
+            <span class="eyebrow">A PLACE TO GET STARTED</span>
+            <h1>Good things<br>start with a<br><span>hello.</span></h1>
+            <p>Sign in to pick up where you left off, or create an account and make yourself at home.</p>
+        </div>
+        <div class="intro-footer"><span class="tiny-dot"></span> Simple, secure account access</div>
+    </section>
+
+    <section class="form-panel">
+        <div class="mobile-brand">gather.</div>
+        <div class="auth-card">
+            <div class="card-heading">
+                <span class="eyebrow">MEMBER AREA</span>
+                <h2>Welcome back</h2>
+                <p>Enter your details below to continue.</p>
+            </div>
+
+            {% if messages %}
+                <div class="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <p class="message {{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="tabs" role="tablist" aria-label="Account access">
+                <button class="tab-button {% if active_tab == 'login' %}active{% endif %}" type="button" data-tab="login" role="tab" aria-selected="{% if active_tab == 'login' %}true{% else %}false{% endif %}">Log in</button>
+                <button class="tab-button {% if active_tab == 'signup' %}active{% endif %}" type="button" data-tab="signup" role="tab" aria-selected="{% if active_tab == 'signup' %}true{% else %}false{% endif %}">Create account</button>
+            </div>
+
+            <form method="post" class="auth-form {% if active_tab == 'login' %}visible{% endif %}" id="login-form" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="login">
+                <input type="hidden" name="next" value="{{ next }}">
+                <div class="field">
+                    <label for="{{ login_form.username.id_for_label }}">Username</label>
+                    {{ login_form.username }}
+                    {% for error in login_form.username.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ login_form.password.id_for_label }}">Password</label>
+                    <div class="password-wrap">
+                        {{ login_form.password }}
+                        <button class="toggle-password" type="button" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                    {% for error in login_form.password.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+                {% if login_form.non_field_errors %}<p class="field-error general-error">The username or password you entered is incorrect.</p>{% endif %}
+                <button class="submit-button" type="submit">Log in <i class="fa-solid fa-arrow-right"></i></button>
+                <p class="form-note">Your account is protected by Django authentication.</p>
+            </form>
+
+            <form method="post" class="auth-form {% if active_tab == 'signup' %}visible{% endif %}" id="signup-form" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="signup">
+                <div class="field">
+                    <label for="{{ signup_form.first_name.id_for_label }}">Full name</label>
+                    {{ signup_form.first_name }}
+                    {% for error in signup_form.first_name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ signup_form.username.id_for_label }}">Username</label>
+                    {{ signup_form.username }}
+                    {% for error in signup_form.username.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ signup_form.email.id_for_label }}">Email address</label>
+                    {{ signup_form.email }}
+                    {% for error in signup_form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ signup_form.password1.id_for_label }}">Password</label>
+                    <div class="password-wrap">
+                        {{ signup_form.password1 }}
+                        <button class="toggle-password" type="button" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                    <div class="strength-area">
+                        <div class="strength-track"><span id="strength-fill"></span></div>
+                        <span id="strength-label">Password strength</span>
+                    </div>
+                    {% for error in signup_form.password1.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+                <div class="field">
+                    <label for="{{ signup_form.password2.id_for_label }}">Confirm password</label>
+                    <div class="password-wrap">
+                        {{ signup_form.password2 }}
+                        <button class="toggle-password" type="button" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                    {% for error in signup_form.password2.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+                {% if signup_form.non_field_errors %}
+                    {% for error in signup_form.non_field_errors %}<p class="field-error general-error">{{ error }}</p>{% endfor %}
+                {% endif %}
+                <button class="submit-button" type="submit">Create account <i class="fa-solid fa-arrow-right"></i></button>
+                <p class="form-note">Use at least 8 characters and avoid common passwords.</p>
+            </form>
+        </div>
+        <p class="bottom-note">By continuing, you agree to use this demo responsibly.</p>
+    </section>
+</main>
+<script src="{% static 'accounts/js/auth.js' %}"></script>
+</body>
+</html>
